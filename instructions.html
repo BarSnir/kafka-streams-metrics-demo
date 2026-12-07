@@ -408,11 +408,12 @@ rules:
     </table>
   </div>
 
-  <h2>A broader example</h2>
+  <h2>References</h2>
   <div class="card">
-    <p>A rules file that exports <b>all</b> <code>kafka.streams</code> MBeans, with a generic pattern for thread, task and store metrics:
-    <a href="https://github.com/chuck-confluent/kafka-observability/blob/main/agents/prometheus/kafka_streams.yml" target="_blank" rel="noopener" style="color:var(--accent)">kafka_streams.yml</a>.
-    Use it as a starting point if you want more than the ten metrics of the demo. It is not used by the demo, and it exports many more series.</p>
+    <ul>
+      <li><a href="https://docs.confluent.io/platform/current/streams/kafka-streams-metrics.html" target="_blank" rel="noopener" style="color:var(--accent)">Monitor Kafka Streams applications</a>: all Kafka Streams metrics with MBean names, descriptions and recording levels. Use it to choose more metrics for <code>apps/streams/jmx-exporter.yml</code>.</li>
+      <li><a href="https://github.com/chuck-confluent/kafka-observability/blob/main/agents/prometheus/kafka_streams.yml" target="_blank" rel="noopener" style="color:var(--accent)">kafka_streams.yml</a>: a rules file that exports all <code>kafka.streams</code> MBeans, with a generic pattern for thread, task and store metrics. Not used by the demo, and it exports many more series.</li>
+    </ul>
   </div>
 
   <h2>Things to know</h2>
