@@ -59,7 +59,7 @@ It stops the containers, destroys the Confluent Cloud resources and deletes `gen
 | Step | What happens |
 |---|---|
 | Terraform | `terraform init` and `apply` in `terraform/` |
-| `.env` | `scripts/generate-env.sh` writes connection settings and client credentials (git-ignored, mode 600) |
+| `.env` | Automatic step: `setup.sh` runs `scripts/generate-env.sh`, which writes connection settings and client credentials (git-ignored, mode 600). You do not run it yourself. |
 | Observability | `docker compose -f observability/docker-compose.yml up -d` |
 
 The Cloud API key and secret are Terraform inputs (`confluent_cloud_api_key`, `confluent_cloud_api_secret`, no defaults). Extra arguments to `setup.sh` and `teardown.sh` are passed on to Terraform, so `-var` works.
@@ -172,7 +172,7 @@ Start `./gradlew :streams:run` first, because the agent lives in that process. I
 Role bindings take a short time to propagate. Wait a minute and start the app again.
 
 **Streams fails with `Topology updates are not supported yet`.**
-With `group.protocol=streams` the broker keeps the first topology of a group. Bump `streams_application_id` (for example to `zoom-call-aggregator-v3`), run `terraform apply`, then `scripts/generate-env.sh`. Or delete the group in Confluent Cloud.
+With `group.protocol=streams` the broker keeps the first topology of a group. Bump `streams_application_id` (for example to `zoom-call-aggregator-v3`), run `terraform apply`, then run `scripts/setup.sh` again (it regenerates `.env`). Or delete the group in Confluent Cloud.
 
 **Schema Registry rejects the output schema (409 or 403).**
 409: a new field has no `default`, or an existing field changed type. 403: the `sa-streams` role bindings on the subject are missing, run `terraform apply`.
