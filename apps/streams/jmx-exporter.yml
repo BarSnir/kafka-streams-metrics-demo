@@ -1,0 +1,43 @@
+# Allowlist: only the ten Kafka Streams JMX metrics that are NOT in the Confluent Cloud Metrics API.
+# Everything else is dropped (no catch-all rule).
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+whitelistObjectNames:
+  - "kafka.streams:type=stream-metrics,*"
+  - "kafka.streams:type=stream-thread-metrics,*"
+  - "kafka.streams:type=stream-task-metrics,*"
+  - "kafka.streams:type=stream-state-metrics,*"
+rules:
+  # 1, 2: client level
+  - pattern: 'kafka.streams<type=stream-metrics, client-id=(.+)><>(alive-stream-threads|failed-stream-threads): (.+)'
+    name: kafka_streams_$2
+    type: GAUGE
+    labels:
+      client_id: "$1"
+  # 3, 4, 5: thread level
+  - pattern: 'kafka.streams<type=stream-thread-metrics, thread-id=(.+)><>(process-latency-avg|commit-latency-avg|poll-latency-avg): (.+)'
+    name: kafka_streams_thread_$2
+    type: GAUGE
+    labels:
+      thread_id: "$1"
+  # 6: thread level counter, use rate() on kafka_streams_blocked_time_ns_total
+  - pattern: 'kafka.streams<type=stream-thread-metrics, thread-id=(.+)><>blocked-time-ns-total: (.+)'
+    name: kafka_streams_blocked_time_ns
+    type: COUNTER
+    labels:
+      thread_id: "$1"
+  # 7, 8, 9: task level
+  - pattern: 'kafka.streams<type=stream-task-metrics, thread-id=(.+), task-id=(.+)><>(dropped-records-rate|active-buffer-count|cache-size-bytes-total): (.+)'
+    name: kafka_streams_task_$3
+    type: GAUGE
+    labels:
+      thread_id: "$1"
+      task_id: "$2"
+  # 10: state store level (needs metrics.recording.level=DEBUG)
+  - pattern: 'kafka.streams<type=stream-state-metrics, thread-id=(.+), task-id=(.+), rocksdb-window-state-id=(.+)><>put-latency-avg: (.+)'
+    name: kafka_streams_store_put_latency_avg
+    type: GAUGE
+    labels:
+      thread_id: "$1"
+      task_id: "$2"
+      store_id: "$3"

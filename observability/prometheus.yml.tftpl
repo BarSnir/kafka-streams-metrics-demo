@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  # Confluent Cloud Metrics API, Prometheus export format.
+  # Data arrives with a delay of a few minutes.
+  - job_name: confluent-cloud
+    scheme: https
+    metrics_path: /v2/metrics/cloud/export
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    honor_timestamps: true
+    params:
+      "resource.kafka.id": ["${kafka_cluster_id}"]
+    static_configs:
+      - targets: ["api.telemetry.confluent.cloud"]
+    basic_auth:
+      username: "${api_key}"
+      password: "${api_secret}"
+
+  # Kafka Streams JMX through the jmx_prometheus_javaagent in the streams app.
+  - job_name: kafka-streams-jmx
+    static_configs:
+      - targets: ["host.docker.internal:9404"]

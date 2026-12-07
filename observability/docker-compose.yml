@@ -1,0 +1,25 @@
+# Local Prometheus + Grafana. Start: docker compose -f observability/docker-compose.yml up -d
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    # generated/prometheus.yml is rendered by Terraform (contains the Metrics API credentials)
+    volumes:
+      - ../generated/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    # host.docker.internal also works on Linux
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:13.2.7
+    depends_on:
+      - prometheus
+    environment:
+      # Local demo only. Override with GRAFANA_ADMIN_PASSWORD, default is "admin".
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"

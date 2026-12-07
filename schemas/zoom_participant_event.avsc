@@ -1,0 +1,9 @@
+{
+  "type": "record",
+  "name": "ZoomParticipantEvent",
+  "namespace": "demo.zoom",
+  "fields": [
+    {"name": "zoom_call_id", "type": "string"},
+    {"name": "user_id", "type": "string"}
+  ]
+}

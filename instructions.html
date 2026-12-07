@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kafka Streams metrics demo: instructions</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --text: #17202e; --muted: #5b6878; --line: #e2e7ee;
+    --accent: #2563eb; --accent2: #7c3aed; --accent-soft: #eaf0ff;
+    --code-bg: #0d1420; --code-bar: #151e2d; --code-text: #e6edf6; --code-dim: #8b9bb0;
+    --warn-bg: #fff6e5; --warn-line: #f0a93b; --ok: #16a34a; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c1117; --card: #151b24; --text: #e8eef6; --muted: #93a1b3; --line: #263040;
+      --accent: #5b9bff; --accent2: #a78bfa; --accent-soft: #19284a;
+      --code-bg: #090d13; --code-bar: #111823; --warn-bg: #33270f; --warn-line: #b57a22; --ok: #3ecf80;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* Hero */
+  header.hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #4c1d95 100%); color: #fff;
+    padding: 56px 20px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header.hero h1 { margin: 0 0 10px; font-size: 2.3rem; letter-spacing: -.02em; }
+  header.hero p { margin: 0; max-width: 640px; font-size: 1.1rem; color: #dbe4ff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); padding: 4px 12px; border-radius: 99px; font-size: .85rem; }
+
+  main { max-width: 880px; margin: -28px auto 0; padding: 0 20px 90px; }
+  h2 { font-size: 1.35rem; margin: 46px 0 14px; letter-spacing: -.01em; }
+  h2 small { color: var(--muted); font-weight: 500; font-size: .9rem; margin-left: 8px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; margin: 14px 0; box-shadow: var(--shadow);
+  }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  /* Steps */
+  .steps { position: relative; counter-reset: s; }
+  .step { display: flex; gap: 18px; position: relative; }
+  .step::before {
+    content: ""; position: absolute; left: 36px; top: 70px; bottom: -22px; width: 2px; background: var(--line);
+  }
+  .step:last-child::before { display: none; }
+  .num {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: grid; place-items: center; margin-top: 2px;
+  }
+  .step .body { flex: 1; min-width: 0; }
+  .step h3 { margin: 0 0 4px; font-size: 1.12rem; }
+  .step p { margin: 8px 0; }
+  .where { display: inline-block; font-size: .78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; margin-bottom: 6px; }
+
+  /* Code blocks */
+  .code { margin: 12px 0; border-radius: 10px; overflow: hidden; background: var(--code-bg); border: 1px solid #1c2738; }
+  .code .bar {
+    display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 6px 14px;
+    background: var(--code-bar); color: var(--code-dim); font-size: .75rem; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .dots { display: inline-flex; gap: 6px; margin-right: 10px; vertical-align: middle; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #3a465a; display: block; }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font-size: .88rem; line-height: 1.65; }
+  .code .c { color: #7f8ea3; }
+  button.copy {
+    font: inherit; font-size: .75rem; text-transform: none; letter-spacing: 0; padding: 2px 10px; cursor: pointer;
+    border: 1px solid #2e3b50; background: #1b2638; color: #cdd7e4; border-radius: 6px;
+  }
+  button.copy:hover { background: #26344b; }
+
+  p code, li code, td code {
+    background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; font-size: .88em;
+  }
+
+  /* Callouts */
+  .callout { display: flex; gap: 10px; padding: 11px 14px; border-radius: 10px; margin: 12px 0; font-size: .95rem; }
+  .callout .ico { flex: none; font-weight: 700; }
+  .callout.note { background: var(--accent-soft); border: 1px solid transparent; }
+  .callout.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+
+  /* Flow */
+  .flow { display: grid; gap: 8px; margin: 14px 0; }
+  .flow .box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--bg); }
+  .flow .box b { display: block; }
+  .flow .box span { color: var(--muted); font-size: .9rem; }
+  .flow .arrow { text-align: center; color: var(--muted); font-size: .9rem; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 680px) { .two { grid-template-columns: 1fr; } header.hero h1 { font-size: 1.8rem; } }
+  .tag { display: inline-block; font-size: .72rem; padding: 1px 9px; border-radius: 99px; margin-left: 8px; font-weight: 600; vertical-align: middle; }
+  .tag.late { background: var(--warn-bg); color: var(--warn-line); border: 1px solid var(--warn-line); }
+  .tag.live { background: var(--accent-soft); color: var(--ok); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+  ul { margin: 6px 0; padding-left: 22px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Kafka Streams metrics demo</h1>
+    <p>See Kafka Streams metrics from two places in one Grafana dashboard: the Confluent Cloud Metrics API and the app's own JMX metrics.</p>
+    <div class="chips">
+      <span class="chip">Confluent Cloud</span><span class="chip">Terraform</span><span class="chip">Kafka Streams + RocksDB</span><span class="chip">Prometheus</span><span class="chip">Grafana</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="card">
+    <b>What you will run</b>
+    <p>A producer sends Zoom participant events. A Kafka Streams app counts the distinct users per call per 1-minute window and writes one result per call every minute.</p>
+    <div class="flow">
+      <div class="box"><b>Producer</b><span>about 50 events per second, in bursts of 1 to 7 per call</span></div>
+      <div class="arrow">↓ <code>zoom.participant.events</code></div>
+      <div class="box"><b>Kafka Streams app</b><span>RocksDB window store, 1-minute tumbling window, JMX on port 9404</span></div>
+      <div class="arrow">↓ <code>zoom.call.participant.counts</code></div>
+      <div class="box"><b>Result</b><span>zoom_call_id, user_count, window_start, window_end</span></div>
+    </div>
+    <p>Prometheus reads the Confluent Cloud Metrics API and the app's JMX endpoint. Grafana shows both.</p>
+  </div>
+
+  <h2>Before you start</h2>
+  <div class="card">
+    <ul>
+      <li>A Confluent Cloud account and a <b>Cloud API key and secret</b> (resource management key).</li>
+      <li>Terraform, Docker (running) and Java 21. Gradle downloads a JDK 21 by itself if you have none.</li>
+    </ul>
+  </div>
+
+  <h2>Run the demo</h2>
+  <div class="card steps">
+
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <h3>Create everything</h3>
+        <span class="where">repo root</span>
+        <p>Run the setup script. Terraform asks for two inputs, <code>confluent_cloud_api_key</code> and <code>confluent_cloud_api_secret</code>. Paste your Cloud API key and secret when it asks.</p>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>scripts/setup.sh</code></pre></div>
+        <p>To skip the questions, pass the inputs yourself:</p>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>scripts/setup.sh \
+  -var confluent_cloud_api_key="&lt;key&gt;" \
+  -var confluent_cloud_api_secret="&lt;secret&gt;"</code></pre></div>
+        <p>It creates the environment, a Kafka cluster, topics, schema, service accounts and role bindings, then writes the <code>.env</code> file and starts Prometheus and Grafana.</p>
+        <div class="callout warn"><span class="ico">!</span><span><b>Cost:</b> the Kafka cluster is billed while it exists. Run <code>scripts/teardown.sh</code> when you finish.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h3>Start the producer</h3>
+        <span class="where">new terminal, repo root</span>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>./gradlew :producer:run</code></pre></div>
+        <p>A line appears every 10 seconds with about <code>50 msg/s</code> and <code>failed=0</code>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <h3>Start the Kafka Streams app</h3>
+        <span class="where">another new terminal, repo root</span>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>./gradlew :streams:run</code></pre></div>
+        <p>The log shows the topology and <code>group.protocol = streams</code>, then <code>Streams state REBALANCING -&gt; RUNNING</code>. The first results arrive about a minute after the first window closes.</p>
+        <div class="callout note"><span class="ico">i</span><span>The consumer starts from the <b>latest</b> offsets, so it only counts events produced after it starts.</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <h3>Open the dashboard</h3>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>open http://localhost:3000/d/kafka-streams</code></pre></div>
+        <p>Log in with <code>admin</code> / <code>admin</code>. Prometheus is at <code>http://localhost:9090</code>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <h3>Clean up</h3>
+        <span class="where">repo root</span>
+        <p>Stop the producer and the Streams app with Ctrl+C, then run the teardown script. It asks for the same two inputs (or accepts <code>-var</code>).</p>
+        <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>bash</span><button class="copy">Copy</button></div>
+<pre><code>scripts/teardown.sh</code></pre></div>
+        <p>It stops Prometheus and Grafana, destroys the Confluent Cloud resources and deletes <code>generated/</code> and <code>.env</code>. It is safe to run twice.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2>Read the dashboard</h2>
+  <div class="two">
+    <div class="card">
+      <b>Row 1: Confluent Cloud Metrics API</b><span class="tag late">delayed</span>
+      <p>Client and thread state, recording level, thread time breakdown, records processed, end-to-end latency, state store keys, RocksDB memory.</p>
+      <p>These panels fill in after <b>5 to 10 minutes</b>: Confluent Cloud collects the client metrics, aggregates them and only then exposes them.</p>
+    </div>
+    <div class="card">
+      <b>Row 2: Kafka Streams JMX</b><span class="tag live">live</span>
+      <p>Metrics the Metrics API does not have: alive and failed threads, thread latencies, time blocked on Kafka clients, dropped records, buffered records, record cache size, RocksDB put latency.</p>
+      <p>These come straight from the app and show up immediately.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>State values</b>
+    <table>
+      <tr><th>Panel</th><th>Values</th></tr>
+      <tr><td>Client state</td><td><code>0</code> CREATED, <code>1</code> REBALANCING, <code>2</code> RUNNING, <code>3</code> PENDING_SHUTDOWN, <code>4</code> NOT_RUNNING, <code>5</code> PENDING_ERROR, <code>6</code> ERROR</td></tr>
+      <tr><td>Thread state</td><td><code>0</code> CREATED, <code>1</code> STARTING, <code>2</code> PARTITIONS_REVOKED, <code>3</code> PARTITIONS_ASSIGNED, <code>4</code> RUNNING, <code>5</code> PENDING_SHUTDOWN, <code>6</code> DEAD</td></tr>
+      <tr><td>Recording level</td><td><code>0</code> INFO, <code>1</code> DEBUG, <code>2</code> TRACE</td></tr>
+    </table>
+  </div>
+
+  <h2>Check the output</h2>
+  <div class="card">
+    <p>In Confluent Cloud, open the topic <code>zoom.call.participant.counts</code>. Each message looks like this, about once a minute per call:</p>
+    <div class="code"><div class="bar"><span><span class="dots"><i></i><i></i><i></i></span>message</span><button class="copy">Copy</button></div>
+<pre><code>key:   call-0042@1796634660000
+value: {"zoom_call_id": "call-0042", "user_count": 27,
+        "window_start": "2026-12-07 14:35:00 UTC",
+        "window_end":   "2026-12-07 14:36:00 UTC"}</code></pre></div>
+    <p><code>user_count</code> is lower than the number of messages for that call, because users repeat. That is the point of the demo.</p>
+  </div>
+
+  <h2>If something does not work</h2>
+  <div class="card">
+    <table>
+      <tr><th>Problem</th><th>What to do</th></tr>
+      <tr><td>Confluent Cloud panels are empty</td><td>Wait 5 to 10 minutes. Check the Streams app is running, and that <code>enable.metrics.push</code> is not set to false. Open <code>localhost:9090/targets</code>: <code>confluent-cloud</code> must be UP.</td></tr>
+      <tr><td><code>kafka-streams-jmx</code> target is down</td><td>Start <code>./gradlew :streams:run</code> first. Check that nothing else uses port 9404.</td></tr>
+      <tr><td>Authorization errors right after setup</td><td>Role bindings need a moment to propagate. Wait a minute and start the app again.</td></tr>
+      <tr><td><code>Topology updates are not supported yet</code></td><td>Change <code>streams_application_id</code> (for example to <code>zoom-call-aggregator-v3</code>), run <code>terraform apply</code> and <code>scripts/generate-env.sh</code>.</td></tr>
+      <tr><td>Schema Registry returns 409 or 403</td><td>409: a new schema field needs a <code>default</code>. 403: run <code>terraform apply</code> to add the role bindings.</td></tr>
+    </table>
+    <p>More detail is in <code>README.md</code>.</p>
+  </div>
+
+</main>
+
+<script>
+  // Copy button on every code block
+  document.querySelectorAll('.code').forEach(function (box) {
+    var b = box.querySelector('button.copy');
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(box.querySelector('code').innerText.trim()).then(function () {
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>

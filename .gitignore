@@ -19,3 +19,28 @@ gradle-app.setting
 .project
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
+
+generated/
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+.terraform.tfstate.lock.info
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Gradle / Java build output
+build/
+out/
+*.log
+hs_err_pid*
+
+# Local env files (this repo does not use them, keep secrets out anyway)
+.env
+.env.*
